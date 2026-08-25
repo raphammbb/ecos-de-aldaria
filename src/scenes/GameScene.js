@@ -32,44 +32,27 @@ class GameScene extends Phaser.Scene {
   _buildParallax() {
     const cam = this.cameras.main;
     const w = 800;
-    const farG = this.add.graphics();
-    farG.fillStyle(COLORS.HILL_FAR, 1);
-    farG.beginPath();
-    farG.moveTo(0, 220);
-    for (let x = 0; x <= w; x += 40) {
-      farG.lineTo(x, 220 - Math.sin(x * 0.02) * 30 - 20);
-    }
-    farG.lineTo(w, 400);
-    farG.lineTo(0, 400);
-    farG.closePath();
-    farG.fillPath();
-    farG.generateTexture('hills-far', w, 400);
-    farG.destroy();
-
-    const nearG = this.add.graphics();
-    nearG.fillStyle(COLORS.HILL_NEAR, 1);
-    nearG.beginPath();
-    nearG.moveTo(0, 260);
-    for (let x = 0; x <= w; x += 30) {
-      nearG.lineTo(x, 260 - Math.sin(x * 0.035 + 2) * 40 - 10);
-    }
-    nearG.lineTo(w, 400);
-    nearG.lineTo(0, 400);
-    nearG.closePath();
-    nearG.fillPath();
-    nearG.generateTexture('hills-near', w, 400);
-    nearG.destroy();
-
     this.farLayer = this.add.tileSprite(0, cam.height - 400, cam.width + w, 400, 'hills-far')
       .setOrigin(0, 0).setScrollFactor(0.25, 0).setDepth(-20);
     this.nearLayer = this.add.tileSprite(0, cam.height - 340, cam.width + w, 400, 'hills-near')
       .setOrigin(0, 0).setScrollFactor(0.55, 0).setDepth(-10);
   }
 
+  _updateAtmosphere() {
+    const chunkFloat = this.player.x / CHUNK_WIDTH;
+    const skyColor = BiomeManager.colorAt(chunkFloat, 'skyTop');
+    const hillFarColor = BiomeManager.colorAt(chunkFloat, 'hillFar');
+    const hillNearColor = BiomeManager.colorAt(chunkFloat, 'hillNear');
+    this.cameras.main.setBackgroundColor(skyColor);
+    this.farLayer.setTint(hillFarColor);
+    this.nearLayer.setTint(hillNearColor);
+  }
+
   update(time, delta) {
     this.player.update(time, delta);
     this.world.update(this.player.x);
     this.hud.updateDistance(this.player.x);
+    this._updateAtmosphere();
 
     // camada de parallax acompanha a câmera horizontalmente
     const cam = this.cameras.main;

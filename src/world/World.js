@@ -32,6 +32,11 @@ class World {
     const data = ChunkGenerator.generate(chunkIndex);
     const objects = { ground: [], platforms: [], fragments: [] };
 
+    const grassColor = BiomeManager.colorAt(chunkIndex, 'grass');
+    const dirtColor = BiomeManager.colorAt(chunkIndex, 'dirt');
+    const platformColor = BiomeManager.colorAt(chunkIndex, 'grassDark');
+    const fragmentColor = BiomeManager.colorAt(chunkIndex, 'fragment');
+
     for (let t = 0; t < CHUNK_TILES; t++) {
       if (data.gaps.has(t)) continue;
       const tileX = data.startTile + t;
@@ -44,6 +49,7 @@ class World {
           row * TILE + TILE / 2,
           texture
         );
+        block.setTint(d === 0 ? grassColor : dirtColor);
         block.refreshBody();
         objects.ground.push(block);
       }
@@ -55,6 +61,7 @@ class World {
         p.tileY * TILE + TILE / 2,
         'tile-platform'
       );
+      plat.setTint(platformColor);
       plat.refreshBody();
       objects.platforms.push(plat);
     }
@@ -65,6 +72,7 @@ class World {
         f.tileY * TILE + TILE / 2,
         'fragment'
       );
+      frag.setTint(fragmentColor);
       frag.refreshBody();
       this.scene.tweens.add({
         targets: frag,

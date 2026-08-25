@@ -7,8 +7,9 @@ class ChunkGenerator {
     const startTile = chunkIndex * CHUNK_TILES;
 
     // dificuldade cresce suavemente com a distância, até um teto
-    const difficulty = Math.min(1, Math.max(0, (chunkIndex - 1) / 25));
-    const amplitude = 2 + difficulty * 4.5; // variação de altura do terreno
+    const difficulty = Math.min(1, Math.max(0, (chunkIndex - 1) / 90));
+    const roughness = BiomeManager.roughnessAt(chunkIndex);
+    const amplitude = (2 + difficulty * 4.5) * roughness; // variação de altura do terreno
 
     const heights = [];
     for (let t = 0; t < CHUNK_TILES; t++) {
@@ -27,7 +28,8 @@ class ChunkGenerator {
     const gaps = new Set();
     if (chunkIndex >= 2) {
       const gapChance = hash1D(chunkIndex * 7 + 3, seed);
-      if (gapChance > 0.55) {
+      const gapThreshold = Phaser.Math.Clamp(0.6 - (roughness - 1) * 0.08, 0.3, 0.6);
+      if (gapChance > gapThreshold) {
         const gapStart = 6 + Math.floor(hash1D(chunkIndex * 13, seed) * 8);
         const gapLen = 2 + Math.floor(difficulty * 2);
         for (let i = 0; i < gapLen && gapStart + i < CHUNK_TILES - 2; i++) {
