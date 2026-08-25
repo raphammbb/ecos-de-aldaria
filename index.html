@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Ecos de Aldaria</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1b1033" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ecos de Aldaria" />
+  <link rel="apple-touch-icon" href="./assets/icon-180.png" />
+  <link rel="icon" href="./assets/icon-192.png" />
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #1b1033;
+      overflow: hidden;
+      height: 100%;
+      width: 100%;
+      touch-action: none;
+    }
+    #game-container {
+      width: 100%;
+      height: 100%;
+    }
+    canvas {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.min.js"></script>
+  <script src="src/config/constants.js"></script>
+  <script src="src/world/noise.js"></script>
+  <script src="src/world/ChunkGenerator.js"></script>
+  <script src="src/world/World.js"></script>
+  <script src="src/entities/Player.js"></script>
+  <script src="src/ui/HUD.js"></script>
+  <script src="src/ui/TouchControls.js"></script>
+  <script src="src/scenes/BootScene.js"></script>
+  <script src="src/scenes/GameScene.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>

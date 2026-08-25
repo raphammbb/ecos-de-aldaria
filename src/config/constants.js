@@ -1,0 +1,40 @@
+// Constantes globais do jogo — ajustar aqui muda o "feel" inteiro
+const TILE = 32;
+const CHUNK_TILES = 20;
+const CHUNK_WIDTH = TILE * CHUNK_TILES;
+const GROUND_DEPTH_TILES = 6; // quantos blocos de profundidade o chão tem
+const BASE_GROUND_ROW = 9; // linha (em tiles, a partir do topo do chunk) do chão base
+
+const PLAYER = {
+  WIDTH: 22,
+  HEIGHT: 30,
+  MAX_SPEED: 220,
+  ACCEL: 1400,
+  FRICTION: 1600,
+  AIR_ACCEL: 900,
+  GRAVITY: 1500,
+  JUMP_VELOCITY: 560,
+  COYOTE_MS: 120,
+  JUMP_BUFFER_MS: 130,
+};
+
+const WORLD = {
+  LOAD_AHEAD_CHUNKS: 2,
+  UNLOAD_BEHIND_CHUNKS: 3,
+  SEED: 1337,
+};
+
+const COLORS = {
+  SKY_TOP: 0x1b1033,
+  SKY_BOTTOM: 0x3a2a5c,
+  HILL_FAR: 0x2a1f4d,
+  HILL_NEAR: 0x3d2a63,
+  GRASS: 0x6bcb77,
+  GRASS_DARK: 0x4fae5c,
+  DIRT: 0x4a3728,
+  DIRT_DARK: 0x35271c,
+  FRAGMENT: 0xffe066,
+  PLAYER_BODY: 0x6bcb77,
+  PLAYER_GLOW: 0xfff3b0,
+  OUTLINE: 0x14100f,
+};
