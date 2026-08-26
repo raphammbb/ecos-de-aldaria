@@ -11,6 +11,7 @@ class TouchControls {
 
     this.leftBtn = this._makeButton(scene, margin + btnSize / 2, y, btnSize, '◀');
     this.rightBtn = this._makeButton(scene, margin * 2 + btnSize * 1.5, y, btnSize, '▶');
+    this.dashBtn = this._makeButton(scene, cam.width - margin * 2 - btnSize * 1.5, y, btnSize, '⚡');
     this.jumpBtn = this._makeButton(scene, cam.width - margin - btnSize / 2, y, btnSize, '⤒');
 
     this.leftBtn.on('pointerdown', () => (player.touch.left = true));
@@ -22,6 +23,7 @@ class TouchControls {
     this.rightBtn.on('pointerout', () => (player.touch.right = false));
 
     this.jumpBtn.on('pointerdown', () => (player.touch.jumpPressed = true));
+    this.dashBtn.on('pointerdown', () => (player.touch.dashPressed = true));
   }
 
   _makeButton(scene, x, y, size, label) {

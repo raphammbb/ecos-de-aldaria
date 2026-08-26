@@ -23,6 +23,13 @@ class GameScene extends Phaser.Scene {
     this.physics.add.overlap(this.player.sprite, this.world.enemyGroup, (playerSprite, enemySprite) => {
       this._onPlayerEnemyOverlap(playerSprite, enemySprite);
     });
+    this.physics.add.overlap(this.player.sprite, this.world.powerUpGroup, (_p, puSprite) => {
+      const powerUp = puSprite.powerUpRef;
+      if (!powerUp) return;
+      this.player.unlockAbility(powerUp.ability);
+      this.hud.announce(powerUp.name);
+      powerUp.collect();
+    });
 
     this.cameras.main.startFollow(this.player.sprite, true, 0.12, 0.12);
     this.cameras.main.setDeadzone(80, 100);

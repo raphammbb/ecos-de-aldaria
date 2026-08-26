@@ -18,6 +18,7 @@ class BootScene extends Phaser.Scene {
     this._buildHillTexture('hills-near', 260, 0.035, 40, 10, 2);
     Player.buildTexture(this);
     Enemy.buildTextures(this);
+    PowerUp.buildTexture(this);
     this.scene.start('Game');
   }
 

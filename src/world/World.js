@@ -12,6 +12,7 @@ class World {
     this.enemyGroup = scene.physics.add.group(); // todos os inimigos — usado no overlap com o jogador
     this.enemyPatrolGroup = scene.physics.add.group(); // só os terrestres — colidem com o chão
     this.enemies = []; // lista plana de instâncias Enemy vivas, pra chamar update() nelas
+    this.powerUpGroup = scene.physics.add.group();
   }
 
   chunkIndexAt(worldX) {
@@ -35,7 +36,7 @@ class World {
 
   loadChunk(chunkIndex) {
     const data = ChunkGenerator.generate(chunkIndex);
-    const objects = { ground: [], platforms: [], fragments: [], enemies: [], terrainGraphics: [] };
+    const objects = { ground: [], platforms: [], fragments: [], enemies: [], terrainGraphics: [], powerUps: [], shrineGraphics: [] };
 
     const grassColor = BiomeManager.colorAt(chunkIndex, 'grass');
     const dirtColor = BiomeManager.colorAt(chunkIndex, 'dirt');
@@ -112,6 +113,37 @@ class World {
       objects.enemies.push(enemy);
     }
 
+    // Santuário de Eco: marco fixo (não procedural) que guarda uma habilidade —
+    // some pra sempre depois de coletado uma vez (localStorage via Abilities)
+    const landmark = LANDMARKS.find(l => l.chunkIndex === chunkIndex);
+    if (landmark && !Abilities.has(landmark.ability)) {
+      // se o tile alvo caiu num gap gerado, procura a coluna sólida mais
+      // próxima — o santuário nunca pode ficar flutuando sobre um vazio
+      let t = landmark.tileOffset;
+      if (data.gaps.has(t)) {
+        let found = null;
+        for (let d = 1; d < CHUNK_TILES && found === null; d++) {
+          if (t + d < CHUNK_TILES && !data.gaps.has(t + d)) found = t + d;
+          else if (t - d >= 0 && !data.gaps.has(t - d)) found = t - d;
+        }
+        t = found ?? t;
+      }
+      const groundH = data.heights[t];
+      const x = data.startTile * TILE + t * TILE + TILE / 2;
+      const y = (groundH - 3) * TILE;
+
+      const shrineColor = BiomeManager.colorAt(chunkIndex, 'grassDark');
+      const shrine = this.scene.add.graphics().setDepth(-1);
+      shrine.fillStyle(shrineColor, 1);
+      shrine.fillRoundedRect(x - 46, groundH * TILE - 90, 12, 90, 5);
+      shrine.fillRoundedRect(x + 34, groundH * TILE - 90, 12, 90, 5);
+      objects.shrineGraphics.push(shrine);
+
+      const powerUp = new PowerUp(this.scene, landmark, x, y);
+      this.powerUpGroup.add(powerUp.sprite);
+      objects.powerUps.push(powerUp);
+    }
+
     this.loadedChunks.set(chunkIndex, { data, objects });
   }
 
@@ -161,12 +193,15 @@ class World {
   unloadChunk(chunkIndex) {
     const entry = this.loadedChunks.get(chunkIndex);
     if (!entry) return;
-    for (const obj of [...entry.objects.ground, ...entry.objects.platforms, ...entry.objects.fragments, ...entry.objects.terrainGraphics]) {
+    for (const obj of [...entry.objects.ground, ...entry.objects.platforms, ...entry.objects.fragments, ...entry.objects.terrainGraphics, ...entry.objects.shrineGraphics]) {
       obj.destroy();
     }
     for (const enemy of entry.objects.enemies) {
       enemy.destroy();
       this.enemies.splice(this.enemies.indexOf(enemy), 1);
+    }
+    for (const powerUp of entry.objects.powerUps) {
+      if (powerUp.sprite.active) powerUp.sprite.destroy();
     }
     this.loadedChunks.delete(chunkIndex);
   }

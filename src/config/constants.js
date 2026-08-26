@@ -36,6 +36,24 @@ const ENEMY = {
   KNOCKBACK_Y: 260,
 };
 
+const ABILITY = {
+  DOUBLE_JUMP_VELOCITY: 480,
+  DASH_SPEED: 620,
+  DASH_DURATION_MS: 160,
+  DASH_COOLDOWN_MS: 500,
+  WALL_SLIDE_MAX_FALL: 90,
+  WALL_JUMP_VELOCITY_X: 320,
+  WALL_JUMP_VELOCITY_Y: 480,
+};
+
+// Santuários de Eco: marcos fixos (não procedurais) que guardam as
+// habilidades de movimento — sempre no mesmo chunk/posição pra todo mundo
+const LANDMARKS = [
+  { chunkIndex: 5, tileOffset: 10, ability: 'doubleJump', name: 'Pena de Salto Duplo' },
+  { chunkIndex: 20, tileOffset: 10, ability: 'wallJump', name: 'Garra Gélida' },
+  { chunkIndex: 40, tileOffset: 10, ability: 'dash', name: 'Pena de Dash' },
+];
+
 const COLORS = {
   SKY_TOP: 0x1b1033,
   SKY_BOTTOM: 0x3a2a5c,

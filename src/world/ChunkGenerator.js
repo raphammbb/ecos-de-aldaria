@@ -100,7 +100,20 @@ class ChunkGenerator {
             tileY: groundH - (3 + Math.floor(hash1D(chunkIndex * 53, seed) * 2)),
           });
         } else {
-          const candidate = runs.filter(r => r.len >= 5).sort((a, b) => b.len - a.len)[0];
+          // um patrulheiro só anda de um lado pro outro — precisa de um
+          // platô de altura CONSTANTE (não só "sem buraco"), senão fica
+          // preso batendo no primeiro degrau do próprio segmento
+          const flatSegments = [];
+          for (const run of runs) {
+            let segStart = run.start;
+            for (let t = run.start + 1; t <= run.start + run.len; t++) {
+              if (t === run.start + run.len || heights[t] !== heights[t - 1]) {
+                flatSegments.push({ start: segStart, len: t - segStart });
+                segStart = t;
+              }
+            }
+          }
+          const candidate = flatSegments.filter(s => s.len >= 5).sort((a, b) => b.len - a.len)[0];
           if (candidate) {
             const spawnT = candidate.start + Math.floor(candidate.len / 2);
             enemies.push({

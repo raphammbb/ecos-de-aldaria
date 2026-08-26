@@ -39,4 +39,26 @@ class HUD {
       this.biomeText.setText(label);
     }
   }
+
+  // toast central rápido — usado ao coletar uma habilidade num Santuário de Eco
+  announce(message) {
+    const cam = this.scene.cameras.main;
+    const text = this.scene.add.text(cam.width / 2, cam.height / 2 - 60, `✨ ${message} ✨`, {
+      fontFamily: 'Arial, sans-serif',
+      fontSize: '26px',
+      color: '#fff3b0',
+      stroke: '#14100f',
+      strokeThickness: 5,
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(2000).setAlpha(0);
+
+    this.scene.tweens.add({
+      targets: text,
+      alpha: 1,
+      y: cam.height / 2 - 90,
+      duration: 400,
+      yoyo: true,
+      hold: 1400,
+      onComplete: () => text.destroy(),
+    });
+  }
 }
