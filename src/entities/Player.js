@@ -36,6 +36,9 @@ class Player {
     this.lastJumpPressedAt = -Infinity;
     this.facing = 1;
 
+    this.lives = ENEMY.MAX_LIVES;
+    this.invulnerableUntil = -Infinity;
+
     this.cursors = scene.input.keyboard.createCursorKeys();
     this.keys = scene.input.keyboard.addKeys('W,A,S,D,SPACE');
 
@@ -44,6 +47,14 @@ class Player {
 
   requestJump() {
     this.lastJumpPressedAt = this.scene.time.now;
+  }
+
+  takeDamage(time) {
+    if (time < this.invulnerableUntil) return;
+    this.lives -= 1;
+    this.invulnerableUntil = time + ENEMY.DAMAGE_INVULN_MS;
+    this.sprite.setVelocity(-this.facing * ENEMY.KNOCKBACK_X, -ENEMY.KNOCKBACK_Y);
+    if (this.lives <= 0 && this.scene.onPlayerDied) this.scene.onPlayerDied();
   }
 
   get x() { return this.sprite.x; }
@@ -84,6 +95,10 @@ class Player {
     vx = Phaser.Math.Clamp(vx, -PLAYER.MAX_SPEED, PLAYER.MAX_SPEED);
     body.setVelocityX(vx);
     this.sprite.setFlipX(this.facing < 0);
+
+    // pisca enquanto invulnerável (feedback de "acabei de tomar dano")
+    const invulnerable = time < this.invulnerableUntil;
+    this.sprite.setAlpha(invulnerable && Math.floor(time / 80) % 2 === 0 ? 0.35 : 1);
 
     // coyote time + jump buffering
     const withinCoyote = time - this.lastGroundedAt <= PLAYER.COYOTE_MS;

@@ -4,6 +4,8 @@ const CHUNK_TILES = 20;
 const CHUNK_WIDTH = TILE * CHUNK_TILES;
 const GROUND_DEPTH_TILES = 6; // quantos blocos de profundidade o chão tem
 const BASE_GROUND_ROW = 9; // linha (em tiles, a partir do topo do chunk) do chão base
+const MAX_STEP_TILES = 2; // degrau máximo entre colunas adjacentes — acima disso vira parede intransponível (altura máx. de pulo ≈ 3.3 tiles)
+const MAX_GAP_TILES = 3; // buraco máximo — acima disso o pulo (sem dash/pulo duplo) não alcança com segurança
 
 const PLAYER = {
   WIDTH: 22,
@@ -22,6 +24,16 @@ const WORLD = {
   LOAD_AHEAD_CHUNKS: 2,
   UNLOAD_BEHIND_CHUNKS: 3,
   SEED: 1337,
+};
+
+const ENEMY = {
+  PATROL_SPEED: 60,
+  FLYER_RANGE: 40,
+  DAMAGE_INVULN_MS: 1000,
+  STOMP_BOUNCE_VELOCITY: 380,
+  MAX_LIVES: 3,
+  KNOCKBACK_X: 180,
+  KNOCKBACK_Y: 260,
 };
 
 const COLORS = {

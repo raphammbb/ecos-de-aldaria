@@ -15,9 +15,13 @@ class GameScene extends Phaser.Scene {
 
     this.physics.add.collider(this.player.sprite, this.world.groundGroup);
     this.physics.add.collider(this.player.sprite, this.world.platformGroup);
+    this.physics.add.collider(this.world.enemyPatrolGroup, this.world.groundGroup);
     this.physics.add.overlap(this.player.sprite, this.world.fragmentGroup, (_p, frag) => {
       frag.destroy();
       this.hud.addFragment();
+    });
+    this.physics.add.overlap(this.player.sprite, this.world.enemyGroup, (playerSprite, enemySprite) => {
+      this._onPlayerEnemyOverlap(playerSprite, enemySprite);
     });
 
     this.cameras.main.startFollow(this.player.sprite, true, 0.12, 0.12);
@@ -27,6 +31,25 @@ class GameScene extends Phaser.Scene {
     this.touchControls = new TouchControls(this, this.player);
 
     this.physics.world.gravity.y = PLAYER.GRAVITY;
+  }
+
+  _onPlayerEnemyOverlap(playerSprite, enemySprite) {
+    const enemy = enemySprite.enemyRef;
+    if (!enemy || !enemy.alive) return;
+    const stomping = playerSprite.body.velocity.y > 0 && playerSprite.y < enemySprite.y - 6;
+    if (stomping) {
+      enemy.defeat();
+      playerSprite.setVelocityY(-ENEMY.STOMP_BOUNCE_VELOCITY);
+    } else {
+      this.player.takeDamage(this.time.now);
+    }
+  }
+
+  onPlayerDied() {
+    this.player.lives = ENEMY.MAX_LIVES;
+    this.player.invulnerableUntil = this.time.now + ENEMY.DAMAGE_INVULN_MS;
+    this.player.sprite.setPosition(0, (BASE_GROUND_ROW - 3) * TILE);
+    this.player.sprite.setVelocity(0, 0);
   }
 
   _buildParallax() {
@@ -51,7 +74,9 @@ class GameScene extends Phaser.Scene {
   update(time, delta) {
     this.player.update(time, delta);
     this.world.update(this.player.x);
+    this.world.updateEnemies(time);
     this.hud.updateDistance(this.player.x);
+    this.hud.updateLives(this.player.lives);
     this._updateAtmosphere();
 
     // camada de parallax acompanha a câmera horizontalmente
@@ -61,10 +86,13 @@ class GameScene extends Phaser.Scene {
     this.farLayer.x = cam.scrollX;
     this.nearLayer.x = cam.scrollX;
 
-    // reset simples se o jogador cair no vazio (buraco muito fundo)
+    // cair num buraco custa uma vida (senão não haveria motivo pra evitá-los)
     if (this.player.y > (BASE_GROUND_ROW + GROUND_DEPTH_TILES + 6) * TILE) {
-      this.player.sprite.setPosition(this.player.x, (BASE_GROUND_ROW - 3) * TILE);
-      this.player.sprite.setVelocity(0, 0);
+      this.player.takeDamage(time);
+      if (this.player.lives > 0) {
+        this.player.sprite.setPosition(this.player.x, (BASE_GROUND_ROW - 3) * TILE);
+        this.player.sprite.setVelocity(0, 0);
+      }
     }
   }
 }
