@@ -49,6 +49,7 @@ class Player {
     this.isDashing = false;
     this.dashEndAt = -Infinity;
     this.lastDashAt = -Infinity;
+    this._wasOnGround = true;
 
     this.cursors = scene.input.keyboard.createCursorKeys();
     this.keys = scene.input.keyboard.addKeys('W,A,S,D,SPACE,SHIFT');
@@ -85,7 +86,12 @@ class Player {
     if (onGround) {
       this.lastGroundedAt = time;
       this.jumpsUsed = 0;
+      if (!this._wasOnGround) {
+        this.scene.burst?.(this.sprite.x, this.sprite.y + PLAYER.HEIGHT / 2, 0xcccccc, 5);
+        this.scene.sfx?.landing();
+      }
     }
+    this._wasOnGround = onGround;
 
     const left = this.cursors.left.isDown || this.keys.A.isDown || this.touch.left;
     const right = this.cursors.right.isDown || this.keys.D.isDown || this.touch.right;
@@ -123,6 +129,8 @@ class Player {
       body.setVelocityX(this.facing * ABILITY.DASH_SPEED);
       body.setVelocityY(0);
       this.sprite.setFlipX(this.facing < 0);
+      this.scene.burst?.(this.sprite.x, this.sprite.y, 0xe0a8ff, 10);
+      this.scene.sfx?.dash();
       return;
     }
 
@@ -164,6 +172,8 @@ class Player {
       this.lastGroundedAt = -Infinity;
       this.lastJumpPressedAt = -Infinity;
       this.jumpsUsed = 1;
+      this.scene.burst?.(this.sprite.x, this.sprite.y + PLAYER.HEIGHT / 2, 0xcccccc, 4);
+      this.scene.sfx?.jump();
     } else if (wallSliding && jumpPressedEdge) {
       const wallDir = touchingWallLeft ? 1 : -1;
       body.setVelocityX(wallDir * ABILITY.WALL_JUMP_VELOCITY_X);
@@ -171,10 +181,14 @@ class Player {
       this.facing = wallDir;
       this.jumpsUsed = 1;
       this.lastJumpPressedAt = -Infinity;
+      this.scene.burst?.(this.sprite.x, this.sprite.y, 0x9ff7ff, 8);
+      this.scene.sfx?.jump();
     } else if (jumpPressedEdge && !onGround && this.hasDoubleJump && this.jumpsUsed < 2) {
       body.setVelocityY(-ABILITY.DOUBLE_JUMP_VELOCITY);
       this.jumpsUsed = 2;
       this.lastJumpPressedAt = -Infinity;
+      this.scene.burst?.(this.sprite.x, this.sprite.y, 0xfff3b0, 8);
+      this.scene.sfx?.doubleJump();
     }
   }
 }

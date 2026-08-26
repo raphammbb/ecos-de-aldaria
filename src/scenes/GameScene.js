@@ -12,13 +12,17 @@ class GameScene extends Phaser.Scene {
     this.world.update(0);
 
     this.player = new Player(this, 0, (BASE_GROUND_ROW - 3) * TILE);
+    this.sfx = new SoundManager(this);
 
     this.physics.add.collider(this.player.sprite, this.world.groundGroup);
     this.physics.add.collider(this.player.sprite, this.world.platformGroup);
     this.physics.add.collider(this.world.enemyPatrolGroup, this.world.groundGroup);
     this.physics.add.overlap(this.player.sprite, this.world.fragmentGroup, (_p, frag) => {
+      const color = frag.tintTopLeft;
+      this.burst(frag.x, frag.y, color, 10);
       frag.destroy();
       this.hud.addFragment();
+      this.sfx.collect();
     });
     this.physics.add.overlap(this.player.sprite, this.world.enemyGroup, (playerSprite, enemySprite) => {
       this._onPlayerEnemyOverlap(playerSprite, enemySprite);
@@ -26,8 +30,10 @@ class GameScene extends Phaser.Scene {
     this.physics.add.overlap(this.player.sprite, this.world.powerUpGroup, (_p, puSprite) => {
       const powerUp = puSprite.powerUpRef;
       if (!powerUp) return;
+      this.burst(puSprite.x, puSprite.y, puSprite.tintTopLeft, 20);
       this.player.unlockAbility(powerUp.ability);
       this.hud.announce(powerUp.name);
+      this.sfx.unlockAbility();
       powerUp.collect();
     });
 
@@ -40,14 +46,33 @@ class GameScene extends Phaser.Scene {
     this.physics.world.gravity.y = PLAYER.GRAVITY;
   }
 
+  // rajada de partículas rápida e auto-destrutiva — usada em coleta,
+  // pulo, aterrissagem, stomp e desbloqueio de habilidade
+  burst(x, y, color, count = 8) {
+    const emitter = this.add.particles(x, y, 'particle', {
+      speed: { min: 60, max: 160 },
+      angle: { min: 0, max: 360 },
+      scale: { start: 0.9, end: 0 },
+      lifespan: { min: 250, max: 450 },
+      tint: color,
+      quantity: count,
+      emitting: false,
+    });
+    emitter.explode(count);
+    this.time.delayedCall(500, () => emitter.destroy());
+  }
+
   _onPlayerEnemyOverlap(playerSprite, enemySprite) {
     const enemy = enemySprite.enemyRef;
     if (!enemy || !enemy.alive) return;
     const stomping = playerSprite.body.velocity.y > 0 && playerSprite.y < enemySprite.y - 6;
     if (stomping) {
+      this.burst(enemySprite.x, enemySprite.y, enemySprite.tintTopLeft, 12);
+      this.sfx.stomp();
       enemy.defeat();
       playerSprite.setVelocityY(-ENEMY.STOMP_BOUNCE_VELOCITY);
     } else {
+      this.sfx.hurt();
       this.player.takeDamage(this.time.now);
     }
   }
@@ -76,6 +101,7 @@ class GameScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(skyColor);
     this.farLayer.setTint(hillFarColor);
     this.nearLayer.setTint(hillNearColor);
+    this.sfx.updateAmbient(BiomeManager.numberAt(chunkFloat, 'baseFreq'));
   }
 
   update(time, delta) {

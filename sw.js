@@ -1,4 +1,4 @@
-const CACHE = 'ecos-de-aldaria-v4';
+const CACHE = 'ecos-de-aldaria-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const ASSETS = [
   './src/entities/Player.js',
   './src/entities/Enemy.js',
   './src/entities/PowerUp.js',
+  './src/audio/SoundManager.js',
   './src/ui/HUD.js',
   './src/ui/TouchControls.js',
   './src/scenes/BootScene.js',

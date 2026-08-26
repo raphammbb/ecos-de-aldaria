@@ -19,6 +19,7 @@ class BootScene extends Phaser.Scene {
     Player.buildTexture(this);
     Enemy.buildTextures(this);
     PowerUp.buildTexture(this);
+    this._buildParticleTexture();
     this.scene.start('Game');
   }
 
@@ -60,6 +61,14 @@ class BootScene extends Phaser.Scene {
     g.lineStyle(2, COLORS.OUTLINE, 0.5);
     g.strokeCircle(size / 2, size / 2, size / 2 - 1);
     g.generateTexture('fragment', size, size);
+    g.destroy();
+  }
+
+  _buildParticleTexture() {
+    const g = this.add.graphics();
+    g.fillStyle(0xffffff, 1);
+    g.fillCircle(4, 4, 4);
+    g.generateTexture('particle', 8, 8);
     g.destroy();
   }
 
