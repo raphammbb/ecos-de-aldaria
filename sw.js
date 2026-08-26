@@ -1,4 +1,4 @@
-const CACHE = 'ecos-de-aldaria-v5';
+const CACHE = 'ecos-de-aldaria-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const ASSETS = [
   './src/world/noise.js',
   './src/world/Biomes.js',
   './src/world/Abilities.js',
+  './src/world/Highscore.js',
   './src/world/ChunkGenerator.js',
   './src/world/World.js',
   './src/entities/Player.js',

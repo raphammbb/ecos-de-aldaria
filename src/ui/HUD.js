@@ -13,9 +13,20 @@ class HUD {
     this.distText = scene.add.text(16, 40, 'Distância: 0m', style).setScrollFactor(0).setDepth(1000);
     this.biomeText = scene.add.text(16, 66, '', { ...style, fontSize: '15px', color: '#c9b8ff' }).setScrollFactor(0).setDepth(1000);
     this.livesText = scene.add.text(16, 88, '', { ...style, fontSize: '18px', color: '#ff6b6b' }).setScrollFactor(0).setDepth(1000);
+
+    const cam = scene.cameras.main;
+    this.recordText = scene.add.text(cam.width - 16, 14, '', { ...style, fontSize: '15px', color: '#8fe0a8' })
+      .setOrigin(1, 0).setScrollFactor(0).setDepth(1000);
+
     this.fragments = 0;
     this._lastBiomeLabel = null;
     this._lastLives = null;
+    this.bestMeters = Highscore.get();
+    this._updateRecordText();
+  }
+
+  _updateRecordText() {
+    this.recordText.setText(`Recorde: ${this.bestMeters}m`);
   }
 
   updateLives(lives) {
@@ -37,6 +48,12 @@ class HUD {
     if (label !== this._lastBiomeLabel) {
       this._lastBiomeLabel = label;
       this.biomeText.setText(label);
+    }
+
+    if (meters > this.bestMeters) {
+      this.bestMeters = meters;
+      Highscore.set(meters);
+      this._updateRecordText();
     }
   }
 
