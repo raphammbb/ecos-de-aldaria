@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ecos de Aldaria</string>
+    <string name="title_activity_main">Ecos de Aldaria</string>
+    <string name="package_name">com.raphammbb.ecosdealdaria</string>
+    <string name="custom_url_scheme">com.raphammbb.ecosdealdaria</string>
+</resources>
